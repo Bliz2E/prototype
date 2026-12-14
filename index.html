@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr Lee's Corner</title>
+<style>
+  :root {
+    --amber: #f2b45a;
+    --cream: #fff3dc;
+    --ink: #1a1208;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--cream);
+    background: #2a1a0a url("background.jpeg") center / cover no-repeat fixed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  /* soft vignette so text stays readable on the photo */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      linear-gradient(to bottom, rgba(15,8,2,.75) 0, rgba(15,8,2,.15) 18%, rgba(15,8,2,.1) 45%, rgba(15,8,2,.85) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---------- Scrolling quote banner ---------- */
+  .ticker {
+    position: relative; z-index: 2;
+    height: 64px;
+    overflow: hidden;
+    background: rgba(20,11,3,.72);
+    border-bottom: 1px solid rgba(242,180,90,.35);
+    backdrop-filter: blur(6px);
+  }
+  .ticker-text {
+    position: absolute; top: 0; left: 0;
+    height: 100%;
+    display: flex; align-items: center;
+    white-space: nowrap;
+    font-style: italic;
+    font-size: clamp(.9rem, 0.7rem + 1vw, 1.15rem);
+    color: var(--cream);
+    will-change: transform;
+    transform: translateX(100vw);
+  }
+  .ticker-text .who {
+    font-style: normal;
+    color: var(--amber);
+    margin-left: .6em;
+    font-size: .85em;
+    letter-spacing: .02em;
+  }
+
+  /* ---------- Hero ---------- */
+  main {
+    position: relative; z-index: 1;
+    flex: 1;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 2.5rem clamp(1.25rem, 5vw, 4rem) 2.5rem;
+    gap: 2rem;
+  }
+  .hero { max-width: 40rem; }
+  .hero .eyebrow {
+    font-family: system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .22em;
+    font-size: clamp(.65rem, 0.55rem + .5vw, .75rem); color: var(--amber);
+    margin-bottom: .8rem;
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 1rem + 3.2vw, 3.4rem);
+    line-height: 1.1;
+    text-shadow: 0 2px 18px rgba(0,0,0,.6);
+  }
+  .hero p {
+    margin-top: 1rem;
+    font-size: clamp(.9rem, 0.8rem + .6vw, 1.1rem);
+    color: rgba(255,243,220,.85);
+    text-shadow: 0 1px 8px rgba(0,0,0,.7);
+  }
+
+  .hero p a:link,
+  .hero p a:visited { color: #ffe600; }
+  .hero p a:hover,
+  .hero p a:focus-visible { color: #39ff14; }
+
+  /* ---------- Course cards ---------- */
+  .courses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 1rem;
+    max-width: 62rem;
+  }
+  .card {
+    padding: 1.4rem 1.3rem;
+    border-radius: 14px;
+    background: rgba(26,16,6,.62);
+    border: 1px solid rgba(242,180,90,.3);
+    backdrop-filter: blur(8px);
+    transition: transform .25s ease, border-color .25s ease, background .25s ease;
+  }
+  a.card { display: block; color: inherit; text-decoration: none; cursor: default; }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-4px);
+    border-color: var(--amber);
+    background: rgba(40,24,8,.75);
+  }
+  .card .tag {
+    font-family: system-ui, sans-serif;
+    font-size: clamp(.6rem, 0.5rem + .4vw, .7rem); letter-spacing: .18em; text-transform: uppercase;
+    color: var(--amber);
+  }
+  .card h2 {
+    margin-top: .5rem;
+    font-size: clamp(1.1rem, 0.8rem + 1.2vw, 1.45rem);
+    font-weight: normal;
+  }
+  .card p {
+    margin-top: .4rem;
+    font-family: system-ui, sans-serif;
+    font-size: clamp(.75rem, 0.68rem + .4vw, .88rem);
+    color: rgba(255,243,220,.7);
+  }
+
+  @media (max-width: 600px) {
+    .ticker { height: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+  }
+
+.calc-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 200px; /* adjust smaller or larger, e.g. 180px or 220px */
+  max-width: 100%;
+}
+
+/* Keep button layout identical to a normal .card without overriding font or color */
+.calc-trigger {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Inherit exact .card surface/border/color for the dropdown box */
+.calc-menu {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 8px);
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  z-index: 30;
+}
+
+.calc-menu[hidden] {
+  display: none;
+}
+
+.calc-menu a {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.calc-menu a:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+
+
+/* ---------- Phones and narrow screens ---------- */
+@media (max-width: 900px) {
+  .courses { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .courses .card { padding: 1.1rem .9rem; }
+  .courses .card h2 { font-size: 1.05rem; }
+  .courses .card .tag { letter-spacing: .1em; }
+}
+@media (max-width: 600px) {
+  /* open the calculator menu below the button, not to its right */
+  .calc-menu { top: calc(100% + 8px); left: 0; min-width: 100%; }
+  .card.calc-menu, .card.calc-menu:hover { background: rgba(26,16,6,.96); transform: none; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="ticker" role="marquee" aria-label="Motivational quotes">
+  <div class="ticker-text" id="tickerText"></div>
+</div>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Mathematics &amp; Physics</p>
+    <h1>Small steps today. <br>Big wins tomorrow.</h1>
+    <p>Focused, patient teaching. <br>For tuition enquiries, please reach out to
+      <a href="https://www.ultimatelearninghub.com/">ULTIMATE LEARNING HUB</a>. </p>
+    <p style="color: #00FF00;"><i>Best viewed on desktop.</i></p>
+  </section>
+
+<div class="calc-wrapper" id="calcCard">
+  <button
+    type="button"
+    class="card calc-trigger"
+    id="calcTrigger"
+    aria-expanded="false"
+    aria-controls="calcMenu"
+  >
+    <span class="tag">SEC & A-Level</span>
+    <h2>Calculators</h2>
+  </button>
+
+  <div class="card calc-menu" id="calcMenu" role="menu" hidden>
+    <a
+      href="./calculator/scientific_calculator.html"
+      target="_blank"
+      rel="noopener noreferrer"
+      role="menuitem"
+    >
+      Scientific Calculator
+    </a> 
+    <a
+      href="./calculator/graphing_calculator.html"
+      target="_blank"
+      rel="noopener noreferrer"
+      role="menuitem"
+    >
+      Graphing Calculator
+    </a>
+  </div>
+</div>
+
+
+  <section class="courses" aria-label="Courses">
+    <a class="card" href="./Simulators/emathsim.html" aria-label="G3 E Math">
+      <span class="tag">Secondary G2/G3</span>
+      <h2>Elementary Mathematics</h2>
+      <p>Learning Resources</p>
+    </a>
+    <a class="card" href="./Simulators/amathsim.html" aria-label="G3 A Math">
+      <span class="tag">Secondary G2/G3</span>
+      <h2>Additional Mathematics</h2>
+      <p>Learning Resources</p>
+    </a>
+    <a class="card" href="./Simulators/physicssim.html" aria-label="G3 Pure Physics">
+      <span class="tag">Secondary G3</span>
+      <h2>Pure <br>Physics</h2>
+      <p>Learning Resources</p>
+    </a>
+    <a class="card" href="./Simulators/h2mathsim.html" aria-label="H2 Math">
+      <span class="tag">Junior College</span>
+      <h2>H2 Mathematics</h2>
+      <p>Learning Resources</p>
+    </a>
+    <a class="card" href="practices.html" aria-label="Simulators">
+      <span class="tag">Math & Physics</span>
+      <h2>Practices</h2>
+    </a>
+  </section>
+</main>
+
+<script>
+  const quotes = [
+    {
+      text: "\u201CI train like I've never won, and I compete like I've never lost.\u201D",
+      who: "\u2014 Eileen Gu (Renowned freestyle-skier)"
+    },
+    {
+      text: "\u201CI've missed more than 9000 shots in my career. I've lost almost 300 games. 26 times, I've been trusted to take the game winning shot and missed. I've failed over and over and over again in my life. And that is why I succeed.\u201D",
+      who: "\u2014 Michael Jordan (His Airness)"
+    },
+    {
+      text: "\u201CA lot of people say they want to be great, but they’re not willing to make the sacrifices necessary to achieve greatness. They have other concerns, whether important or not, and they spread themselves out. That’s totally fine. After all, greatness is not for everybody.\u201D",
+      who: "\u2014 Kobe Bryant (The Black Mamba)"
+    },
+    {
+      text: "\u201CWe do what we have to so we can do what we want to.\u201D",
+      who: "\u2014 Denzel Washington (Academy Award Winner)"
+    }
+
+  ];
+
+  const el = document.getElementById("tickerText");
+  const box = el.parentElement;
+  const SPEED = 110; // pixels per second
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Fisher-Yates shuffle; reshuffles each cycle and avoids repeating the last quote back-to-back
+  let queue = [], last = null;
+  function nextQuote() {
+    if (!queue.length) {
+      queue = quotes.slice();
+      for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
+      }
+      if (queue.length > 1 && queue[0] === last) queue.push(queue.shift());
+    }
+    last = queue.shift();
+    return last;
+  }
+
+  function show(q) {
+    el.textContent = "";
+    el.append(document.createTextNode(q.text));
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = q.who;
+    el.append(who);
+  }
+
+  // Scrolls right -> left: starts fully off the right edge, exits fully off the left edge
+  function run() {
+    const q = nextQuote();
+    show(q);
+    const w = el.offsetWidth;
+    const startX = box.clientWidth;
+    const endX = -w;
+    const duration = (Math.abs(endX - startX) / SPEED) * 1000;
+    const t0 = performance.now();
+
+    function frame(now) {
+      const p = Math.min((now - t0) / duration, 1);
+      el.style.transform = "translateX(" + (startX + (endX - startX) * p) + "px)";
+      if (p < 1) requestAnimationFrame(frame);
+      else run();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (reduceMotion) {
+    // No motion: wrap text and swap quotes every 9 seconds
+    el.style.cssText = "position:static;transform:none;white-space:normal;padding:0 1rem;font-size:clamp(.8rem,0.7rem + .5vw,.95rem);";
+    const swap = () => show(nextQuote());
+    swap();
+    setInterval(swap, 9000);
+  } else {
+    run();
+  }
+const calcCard = document.getElementById("calcCard");
+const calcTrigger = document.getElementById("calcTrigger");
+const calcMenu = document.getElementById("calcMenu");
+
+calcTrigger.addEventListener("click", () => {
+  const isOpen = calcTrigger.getAttribute("aria-expanded") === "true";
+  calcTrigger.setAttribute("aria-expanded", String(!isOpen));
+  calcMenu.hidden = isOpen;
+});
+
+document.addEventListener("click", (event) => {
+  if (!calcCard.contains(event.target)) {
+    calcTrigger.setAttribute("aria-expanded", "false");
+    calcMenu.hidden = true;
+  }
+});
+
+
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2c65dbc65ee641c0912b8a859064e2d7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
